@@ -31,3 +31,7 @@ Formato de entrega:
 - Lógica en JS con función `reverseString(str)` usando `split('').reverse().join('')`.
 - Manejo de input vacío mostrando mensaje de error sin romper la página.
 - Soporte para Enter (invertir) y Escape (limpiar).
+
+## Mejora solicitada (nivel extra)
+- El botón **Invertir** se muestra solo cuando el texto (trim) tiene más de 3 caracteres.
+- El resultado se actualiza **en tiempo real** al escribir (evento `input`), sin depender del botón.

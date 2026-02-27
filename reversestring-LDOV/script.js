@@ -13,7 +13,6 @@ function setResult({ text = '', isError = false } = {}) {
   const outputEl = document.getElementById('outputText');
   const helperEl = document.getElementById('helperText');
 
-  // Reset
   outputEl.className = '';
   outputEl.textContent = '';
   helperEl.textContent = '';
@@ -35,23 +34,37 @@ function setResult({ text = '', isError = false } = {}) {
   outputEl.textContent = text;
 }
 
-function handleReverse() {
+function updateUIFromInput() {
   const inputEl = document.getElementById('inputText');
-  const value = inputEl.value;
+  const reverseBtn = document.getElementById('reverseBtn');
 
-  if (!value) {
-    setResult({ text: 'Ingresa un texto para invertir.', isError: true });
+  const value = inputEl.value ?? '';
+  const trimmed = value.trim();
+
+  // Botón visible solo cuando hay más de 3 letras (en total de caracteres)
+  // (si quieres que cuente solo letras A-Z, se puede ajustar)
+  const hasEnough = trimmed.length > 3;
+  reverseBtn.hidden = !hasEnough;
+
+  if (!trimmed) {
+    setResult({ text: '' });
     return;
   }
 
-  const reversed = reverseString(value);
-  setResult({ text: reversed });
+  // Resultado en tiempo real (no depende del botón)
+  setResult({ text: reverseString(value) });
+}
+
+function handleReverse() {
+  // Mantener el botón por compatibilidad UX:
+  // al hacer click, solo forzamos un refresh (ya que es en tiempo real)
+  updateUIFromInput();
 }
 
 function handleClear() {
   const inputEl = document.getElementById('inputText');
   inputEl.value = '';
-  setResult({ text: '' });
+  updateUIFromInput();
   inputEl.focus();
 }
 
@@ -60,12 +73,18 @@ document.addEventListener('DOMContentLoaded', () => {
   const clearBtn = document.getElementById('clearBtn');
   const inputEl = document.getElementById('inputText');
 
+  // Inicial
+  updateUIFromInput();
+
+  // Tiempo real
+  inputEl.addEventListener('input', updateUIFromInput);
+
+  // Botón (si está visible)
   reverseBtn.addEventListener('click', handleReverse);
   clearBtn.addEventListener('click', handleClear);
 
-  // Permite Enter para ejecutar
+  // Teclas útiles
   inputEl.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') handleReverse();
     if (e.key === 'Escape') handleClear();
   });
 });
